@@ -1,0 +1,13 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const response = await fetch('http://localhost/astro/wp-json/sfp/v1/settings');
+const settings = await response.json();
+---
+
+<BaseLayout title={settings.name}>
+  <main class="min-h-screen bg-dark text-white flex flex-col items-center justify-center">
+    <h1 class="font-display text-6xl font-bold text-indigo">{settings.name}</h1>
+    <p class="mt-4 text-xl text-cyan">{settings.tagline}</p>
+  </main>
+</BaseLayout>
