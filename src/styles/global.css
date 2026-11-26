@@ -1,9 +1,10 @@
 @import "tailwindcss";
+@import "./tokens.css";
 
 @theme {
-  --color-indigo: #6366F1;
-  --color-cyan: #06B6D4;
-  --color-dark: #0A0A14;
+  --color-indigo: var(--indigo-500);
+  --color-cyan: var(--cyan-500);
+  --color-dark: var(--n-950);
 
   --font-sans: 'IBM Plex Sans', sans-serif;
   --font-display: 'Saira Condensed', sans-serif;
