@@ -1,62 +1,117 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 
-const response = await fetch('http://localhost/astro/wp-json/sfp/v1/settings');
-const settings = await response.json();
+const [settingsRes, projectsRes, statsRes] = await Promise.all([
+  fetch('http://localhost/astro/wp-json/sfp/v1/settings'),
+  fetch('http://localhost/astro/wp-json/sfp/v1/projects'),
+  fetch('http://localhost/astro/wp-json/sfp/v1/stats'),
+]);
+
+const settings = await settingsRes.json();
+const { projects } = await projectsRes.json();
+const stats = await statsRes.json();
+
+const featured = projects.filter(p => p.featured).slice(0, 3);
 ---
 
 <BaseLayout title={settings.name}>
-  <main class="min-h-screen bg-dark text-white">
-  <section class="max-w-[1280px] mx-auto px-6 py-32 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+  <main class="bg-dark text-white">
 
-    <!-- Left: Text -->
-    <div class="flex flex-col gap-6">
+    <!-- Hero -->
+    <section class="max-w-[1280px] mx-auto px-6 py-32 grid grid-cols-1 lg:grid-cols-2 gap-16 items-center">
+      <div class="flex flex-col gap-6">
+        <span class="inline-flex items-center gap-2 text-sm text-cyan font-mono w-fit">
+          <span class="w-2 h-2 rounded-full bg-cyan animate-pulse"></span>
+          Available for work
+        </span>
+        <h1 class="font-display text-5xl lg:text-7xl font-bold leading-tight">
+          Hi, I'm<br />
+          <span class="text-indigo">{settings.name}</span>
+        </h1>
+        <p class="text-lg text-n-400 max-w-md leading-relaxed">
+          {settings.tagline}
+        </p>
+        <div class="flex gap-4 mt-2">
+          <a href="/projects"
+             class="px-6 py-3 bg-indigo rounded-lg font-semibold text-white hover:bg-indigo-600 transition-colors">
+            View Projects
+          </a>
+          <a href="mailto:your@email.com"
+             class="px-6 py-3 border border-white/20 rounded-lg font-semibold text-white hover:border-indigo hover:text-indigo transition-colors">
+            Contact Me
+          </a>
+        </div>
+      </div>
+      <div class="hidden lg:block bg-white/5 border border-white/10 rounded-2xl p-8 font-mono text-sm leading-relaxed">
+        <div class="flex gap-2 mb-6">
+          <span class="w-3 h-3 rounded-full bg-red-500"></span>
+          <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
+          <span class="w-3 h-3 rounded-full bg-green-500"></span>
+        </div>
+        <p><span class="text-n-500">const</span> <span class="text-cyan">developer</span> = &#123;</p>
+        <p class="pl-6"><span class="text-indigo">name</span>: <span class="text-green-400">"{settings.name}"</span>,</p>
+        <p class="pl-6"><span class="text-indigo">focus</span>: <span class="text-green-400">"Full Stack"</span>,</p>
+        <p class="pl-6"><span class="text-indigo">available</span>: <span class="text-cyan">true</span>,</p>
+        <p>&#125;;</p>
+      </div>
+    </section>
 
-      <!-- Eyebrow label -->
-      <span class="inline-flex items-center gap-2 text-sm text-cyan font-mono w-fit">
-        <span class="w-2 h-2 rounded-full bg-cyan animate-pulse"></span>
-        Available for work
-      </span>
+    <!-- Stats bar -->
+    <section class="border-y border-white/10">
+      <div class="max-w-[1280px] mx-auto px-6 py-12 grid grid-cols-2 md:grid-cols-3 gap-8 text-center">
+        <div>
+          <p class="font-display text-5xl font-bold text-indigo">{stats.projects}</p>
+          <p class="text-n-400 text-sm mt-2 font-mono">Projects Built</p>
+        </div>
+        <div>
+          <p class="font-display text-5xl font-bold text-indigo">{stats.technologies}</p>
+          <p class="text-n-400 text-sm mt-2 font-mono">Technologies</p>
+        </div>
+        <div class="col-span-2 md:col-span-1">
+          <p class="font-display text-5xl font-bold text-indigo">100%</p>
+          <p class="text-n-400 text-sm mt-2 font-mono">Open to Work</p>
+        </div>
+      </div>
+    </section>
 
-      <!-- Headline -->
-      <h1 class="font-display text-5xl lg:text-7xl font-bold leading-tight">
-        Hi, I'm<br />
-        <span class="text-indigo">{settings.name}</span>
-      </h1>
-
-      <!-- Tagline -->
-      <p class="text-lg text-n-400 max-w-md leading-relaxed">
-        {settings.tagline}
-      </p>
-
-      <!-- CTA Buttons -->
-      <div class="flex gap-4 mt-2">
-        <a href="/projects"
-           class="px-6 py-3 bg-indigo rounded-lg font-semibold text-white hover:bg-indigo-600 transition-colors">
-          View Projects
-        </a>
-        <a href="mailto:your@email.com"
-           class="px-6 py-3 border border-white/20 rounded-lg f:border-indigo hover:text-indigo transition-colors">
-          Contact Me
+    <!-- Featured projects -->
+    <section class="max-w-[1280px] mx-auto px-6 py-24">
+      <div class="flex items-end justify-between mb-12">
+        <div>
+          <p class="text-cyan font-mono text-sm mb-2">// selected work</p>
+          <h2 class="font-display text-4xl font-bold text-white">Featured Projects</h2>
+        </div>
+        <a href="/projects" class="text-indigo font-semibold hover:text-indigo-400 transition-colors">
+          View All →
         </a>
       </div>
 
-    </div>
-
-    <!-- Right: Code decoration -->
-    <div class="hidden lg:block bg-white/5 border border-white/10 rounded-2xl p-8 font-mono text-sm leading-relaxed">
-      <div class="flex gap-2 mb-6">
-        <span class="w-3 h-3 rounded-full bg-red-500"></span>
-        <span class="w-3 h-3 rounded-full bg-yellow-500"></span>
-        <span class="w-3 h-3 rounded-full bg-green-500"></span>
+      <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
+        {featured.map((project) => (
+          <a
+            href={`/projects/${project.slug}`}
+            class="group flex flex-col bg-white/3 border border-white/10 rounded-xl overflow-hidden hover:border-indigo transition-colors duration-300"
+          >
+            <div class="h-1 bg-gradient-to-r from-indigo to-cyan"></div>
+            <div class="flex flex-col gap-4 p-6 flex-1">
+              <span class="text-cyan font-mono text-xs">{project.year}</span>
+              <h3 class="font-display text-xl font-bold text-white group-hover:text-indigo transition-colors">
+                {project.title}
+              </h3>
+              <p class="text-n-400 text-sm leading-relaxed flex-1">{project.excerpt}</p>
+              <div class="flex flex-wrap gap-2">
+                {project.stack.map((tech) => (
+                  <span class="bg-white/5 border border-white/10 text-cyan font-mono text-xs px-2 py-1 rounded-full">
+                    {tech}
+                  </span>
+                ))}
+              </div>
+              <span class="text-indigo text-sm font-semibold mt-auto">View Project →</span>
+            </div>
+          </a>
+        ))}
       </div>
-      <p><span class="text-n-500">const</span> <span class="text-cyan">developer</span> = &#123;</p>
-      <p class="pl-6"><span class="text-indigo">name</span>: <span class="text-green-400">"{settings.name}"</span>,</p>
-      <p class="pl-6"><span class="text-indigo">focus</span>: <span class="text-green-400">"Full Stack"</span>,</p>
-      <p class="pl-6"><span class="text-indigo">available</span>: <span class="text-cyan">true</span>,</p>
-      <p>&#125;;</p>
-    </div>
+    </section>
 
-  </section>
-</main>
+  </main>
 </BaseLayout>
