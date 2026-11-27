@@ -33,5 +33,55 @@ const { title } = Astro.props;
     </header>
 
     <slot />
+
+    <footer class="border-t border-white/10 mt-24">
+      <div class="max-w-[1280px] mx-auto px-6 py-12">
+
+        <!-- Top row: brand / nav / tagline -->
+        <div class="grid grid-cols-1 md:grid-cols-3 gap-8 mb-10">
+
+          <div>
+            <a href="/" class="font-display text-lg font-bold text-white">StackForge</a>
+            <p class="text-white text-sm mt-2">Building things for the web.</p>
+          </div>
+
+          <div>
+            <p class="text-xs font-mono text-white uppercase tracking-widest mb-4">Navigation</p>
+            <ul class="flex flex-col gap-2 list-none p-0 m-0">
+              <li><a href="/" class="text-white text-sm hover:text-indigo-400 transition-colors">Home</a></li>
+              <li><a href="/projects" class="text-white text-sm hover:text-indigo-400 transition-colors">Projects</a></li>
+            </ul>
+          </div>
+
+          <div>
+            <p class="text-xs font-mono text-white uppercase tracking-widest mb-4">Connect</p>
+            <ul class="flex flex-col gap-2 list-none p-0 m-0">
+              <li>
+                <a href="https://github.com/yourusername" target="_blank" rel="noopener noreferrer"
+                   class="text-white text-sm hover:text-indigo-400 transition-colors">
+                  GitHub ↗
+                </a>
+              </li>
+              <li>
+                <a href="https://linkedin.com/in/yourprofile" target="_blank" rel="noopener noreferrer"
+                   class="text-white text-sm hover:text-indigo-400 transition-colors">
+                  LinkedIn ↗
+                </a>
+              </li>
+            </ul>
+          </div>
+
+        </div>
+
+        <!-- Bottom row: copyright -->
+        <div class="border-t border-white/10 pt-6">
+          <p class="text-white text-xs font-mono text-center">
+            © 2026 StackForge — Built with Astro + WordPress
+          </p>
+        </div>
+
+      </div>
+    </footer>
+
   </body>
 </html>
