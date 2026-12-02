@@ -2,10 +2,14 @@
 import BaseLayout from '../../layouts/BaseLayout.astro';
 
 export async function getStaticPaths() {
-  const response = await fetch('http://localhost/astro/wp-json/sfp/v1/projects');
-  const { projects } = await response.json();
+  let projects: any[] = [];
+  try {
+    const response = await fetch('http://localhost/astro/wp-json/sfp/v1/projects');
+    const data = await response.json();
+    projects = data.projects || [];
+  } catch {}
 
-  return projects.map((project) => ({
+  return projects.map((project: any) => ({
     params: { slug: project.slug },
     props: { project },
   }));
@@ -15,54 +19,53 @@ const { project } = Astro.props;
 ---
 
 <BaseLayout title={project.title}>
-  <main class="min-h-screen bg-dark text-white">
-    <div class="max-w-3xl mx-auto px-6 py-16">
+  <main style="background:#FFFFFF;">
 
-      <!-- Back link -->
-      <a href="/projects" class="inline-flex items-center gap-2 text-cyan font-mono text-sm hover:text-white transition-colors mb-12">
-        ← Back to projects
-      </a>
+    <!-- Project header -->
+    <div class="alignfull" style="background:rgb(239,246,255);border-bottom:1px solid #BFDBFE;">
+      <div class="sfp-project-header">
 
-      <!-- Header -->
-      <div class="border-l-4 border-indigo pl-6 mb-10">
-        <span class="font-mono text-sm text-cyan block mb-3">{project.year}</span>
-        <h1 class="font-display text-4xl lg:text-5xl font-bold text-white mb-4">
-          {project.title}
-        </h1>
-        <p class="text-n-400 text-lg leading-relaxed">{project.excerpt}</p>
+        <a class="sfp-project-back" href="/projects/">
+          ← Back to projects
+        </a>
+
+        {project.categories?.length > 0 && (
+          <span class="sfp-project-cats">{project.categories[0]}</span>
+        )}
+
+        <h1 class="sfp-project-title">{project.title}</h1>
+        <p class="sfp-project-excerpt">{project.excerpt}</p>
+
+        {project.stack?.length > 0 && (
+          <div class="sfp-stack-tags" style="margin-bottom:var(--sp-4);">
+            {project.stack.map((tech: string) => (
+              <span>{tech}</span>
+            ))}
+          </div>
+        )}
+
+        {(project.live_url || project.repo_url) && (
+          <div class="sfp-project-actions">
+            {project.live_url && (
+              <a class="sfp-btn-brand" href={project.live_url} target="_blank" rel="noopener noreferrer">
+                View Live ↗
+              </a>
+            )}
+            {project.repo_url && (
+              <a class="sfp-btn-ghost" href={project.repo_url} target="_blank" rel="noopener noreferrer">
+                GitHub ↗
+              </a>
+            )}
+          </div>
+        )}
+
       </div>
-
-      <!-- Action buttons — only render if URL exists -->
-      {(project.live_url || project.repo_url) && (
-        <div class="flex gap-4 mb-10">
-          {project.live_url && (
-            <a href={project.live_url} target="_blank" rel="noopener noreferrer"
-               class="px-5 py-2 bg-indigo rounded-lg text-sm font-semibold text-white hover:bg-indigo-600 transition-colors">
-              View Live ↗
-            </a>
-          )}
-          {project.repo_url && (
-            <a href={project.repo_url} target="_blank" rel="noopener noreferrer"
-               class="px-5 py-2 border border-white/20 rounded-lg text-sm font-semibold text-white hover:border-indigo hover:text-indigo transition-colors">
-              GitHub ↗
-            </a>
-          )}
-        </div>
-      )}
-
-      <!-- Tech stack -->
-      <div class="flex flex-wrap gap-2 mb-12">
-        {project.stack.map((tech) => (
-          <span class="bg-white/5 border border-white/10 text-cyan font-mono text-xs px-3 py-1 rounded-full">
-            {tech}
-          </span>
-        ))}
-      </div>
-
-      <!-- Content from WordPress -->
-      <div class="prose prose-invert prose-p:text-n-400 prose-headings:text-white prose-headings:font-display max-w-none"
-           set:html={project.content} />
-
     </div>
+
+    <!-- Project content -->
+    <div class="sfp-project-body alignfull">
+      <div set:html={project.content || '<p>No content yet.</p>'} />
+    </div>
+
   </main>
 </BaseLayout>

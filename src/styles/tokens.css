@@ -10,6 +10,9 @@
 /* ---- Accent: reserved for active/live states only. ---- */
 --cyan-400:#22D3EE;--cyan-500:#06B6D4;--cyan-600:#0891B2;
 
+/* ---- Blue scale (matches WP design system) ---- */
+--blue-50:#EFF6FF;--blue-100:#DBEAFE;--blue-200:#BFDBFE;--blue-300:#93C5FD;--blue-400:#60A5FA;--blue-500:#3B82F6;--blue-600:#2563EB;--blue-700:#1D4ED8;--blue-800:#1E40AF;--blue-900:#1E3A8A;
+
 /* ---- Keep old token names as aliases so existing CSS references resolve. ---- */
 --gold-200:var(--indigo-200);--gold-300:var(--indigo-300);--gold-400:var(--indigo-400);--gold-500:var(--indigo-500);--gold-600:var(--indigo-600);--gold-700:var(--indigo-700);
 --accent-400:var(--cyan-400);--accent-500:var(--cyan-500);--accent-600:var(--cyan-600);
