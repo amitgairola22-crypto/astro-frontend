@@ -1,0 +1,63 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+interface WPPost {
+  id: number;
+  slug: string;
+  date: string;
+  title: { rendered: string };
+  excerpt: { rendered: string };
+  link: string;
+}
+
+let posts: WPPost[] = [];
+try {
+  const r = await fetch('http://localhost/astro/wp-json/wp/v2/posts?per_page=12&_fields=id,slug,date,title,excerpt,link');
+  posts = await r.json();
+  if (!Array.isArray(posts)) posts = [];
+} catch {}
+
+function formatDate(dateStr: string) {
+  return new Date(dateStr).toLocaleDateString('en-US', { year: 'numeric', month: 'short', day: 'numeric' });
+}
+
+function stripHtml(html: string) {
+  return html.replace(/<[^>]*>/g, '').replace(/&[^;]+;/g, ' ').trim();
+}
+---
+
+<BaseLayout title="Articles">
+  <main>
+
+    <div class="sfp-page-header alignfull">
+      <div class="sfp-page-header__inner">
+        <span class="sfp-page-header__eyebrow">// Writing</span>
+        <h1 class="sfp-page-header__title">Articles</h1>
+        <p class="sfp-page-header__lead">
+          Thoughts on WordPress development, PHP, performance, and building for the web.
+        </p>
+      </div>
+    </div>
+
+    <section class="sfp-news alignfull">
+      <div class="sfp-news__inner">
+        {posts.length > 0 ? (
+          <div class="sfp-news__grid">
+            {posts.map(post => (
+              <a class="sfp-news-card" href={post.link} target="_blank" rel="noopener noreferrer">
+                <div class="sfp-news-card__body">
+                  <span class="sfp-news-card__date">{formatDate(post.date)}</span>
+                  <h2 class="sfp-news-card__title" set:html={post.title.rendered} />
+                  <p class="sfp-news-card__excerpt">{stripHtml(post.excerpt.rendered).slice(0, 140)}…</p>
+                </div>
+              </a>
+            ))}
+          </div>
+        ) : (
+          <p class="sfp-news__empty">// No articles published yet — check back soon.</p>
+        )}
+      </div>
+    </section>
+
+  </main>
+</BaseLayout>

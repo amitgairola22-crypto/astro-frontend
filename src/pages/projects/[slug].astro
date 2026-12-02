@@ -9,7 +9,19 @@ export async function getStaticPaths() {
     projects = data.projects || [];
   } catch {}
 
-  return projects.map((project: any) => ({
+  // Fetch full content (including post body) for each project in parallel
+  const fullProjects = await Promise.all(
+    projects.map(async (project: any) => {
+      try {
+        const r = await fetch(`http://localhost/astro/wp-json/sfp/v1/projects/${project.id}`);
+        return await r.json();
+      } catch {
+        return project;
+      }
+    })
+  );
+
+  return fullProjects.map((project: any) => ({
     params: { slug: project.slug },
     props: { project },
   }));
@@ -19,10 +31,10 @@ const { project } = Astro.props;
 ---
 
 <BaseLayout title={project.title}>
-  <main style="background:#FFFFFF;">
+  <main>
 
     <!-- Project header -->
-    <div class="alignfull" style="background:rgb(239,246,255);border-bottom:1px solid #BFDBFE;">
+    <div class="alignfull" style="background:#0D0D1A;border-bottom:1px solid rgba(255,255,255,0.1);">
       <div class="sfp-project-header">
 
         <a class="sfp-project-back" href="/projects/">

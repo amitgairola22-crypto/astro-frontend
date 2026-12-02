@@ -1,0 +1,82 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+const svgIcons: Record<string, string> = {
+  'layout-template': `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>`,
+  'plug':            `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-4M7 10V3M17 10V3M5 10h14v2a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-2z"/></svg>`,
+  'gauge':           `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  'shield':          `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+  'zap':             `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+  'git-branch':      `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>`,
+  'layers':          `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+  'star':            `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+};
+
+let services: any[] = [];
+let email = 'digitalsuntech121@gmail.com';
+
+try {
+  const [svcRes, settingsRes] = await Promise.all([
+    fetch('http://localhost/astro/wp-json/sfp/v1/services'),
+    fetch('http://localhost/astro/wp-json/sfp/v1/settings'),
+  ]);
+  const svcData = await svcRes.json();
+  services = svcData.services || [];
+  const settings = await settingsRes.json();
+  email = settings.email || email;
+} catch {}
+
+/* Fallback — used when CPT has no posts in WordPress */
+if (services.length === 0) {
+  services = [
+    { title: 'WordPress Development',            icon: 'layout-template', desc: 'Custom themes, child themes, plugins, CPTs, ACF fields, Gutenberg blocks, and Full Site Editing — built to your exact spec.' },
+    { title: 'PHP & REST API Development',        icon: 'plug',            desc: 'Custom REST API endpoints, third-party integrations, webhook pipelines, and OOP PHP backends that scale reliably.' },
+    { title: 'Performance Optimization',          icon: 'gauge',           desc: 'Core Web Vitals audits, caching strategy, image pipelines, and CDN integration to hit Lighthouse 95+ scores.' },
+    { title: 'WordPress Security & Maintenance',  icon: 'shield',          desc: 'Malware removal, file integrity checks, security hardening, SSL configuration, and ongoing site maintenance.' },
+    { title: 'AI & n8n Workflow Automation',      icon: 'zap',             desc: 'Automated workflows connecting WordPress to CRM, email marketing, and third-party apps via n8n and AI agents.' },
+    { title: 'CI/CD & Deployment',                icon: 'git-branch',      desc: 'GitHub Actions pipelines, SSH-based deployment, staging environments, and automated testing for WordPress projects.' },
+    { title: 'Headless WordPress + Astro',        icon: 'layers',          desc: 'Decoupled architecture with WordPress as a headless CMS and Astro for the frontend — blazing-fast static sites.' },
+  ];
+}
+---
+
+<BaseLayout title="Services">
+  <main>
+
+    <div class="sfp-page-header alignfull">
+      <div class="sfp-page-header__inner">
+        <span class="sfp-page-header__eyebrow">What I offer</span>
+        <h1 class="sfp-page-header__title">Services</h1>
+        <p class="sfp-page-header__lead">
+          WordPress development, PHP backends, performance tuning, security, automation, and headless architecture — end to end.
+        </p>
+      </div>
+    </div>
+
+    <section class="sfp-services-grid alignfull" style="border-top:none;">
+      <div class="sfp-services-grid__inner">
+        <div class="sfp-services-grid__cards">
+          {services.map((svc: any) => (
+            <div class="sfp-service-card">
+              <div class="sfp-service-card__icon" set:html={svgIcons[svc.icon] ?? svgIcons['star']} />
+              <h3 class="sfp-service-card__title">{svc.title}</h3>
+              <p class="sfp-service-card__desc">{svc.desc}</p>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <section class="sfp-home-contact alignfull">
+      <div class="sfp-home-contact__inner">
+        <p class="sfp-home-contact__eyebrow">// Let's work together</p>
+        <h2 class="sfp-home-contact__headline">Start a<br />Project.</h2>
+        <p class="sfp-home-contact__sub">
+          Have a project in mind? Drop me a line and let's figure out how I can help.
+        </p>
+        <a class="sfp-home-contact__email" href={`mailto:${email}`}>{email}</a>
+      </div>
+    </section>
+
+  </main>
+</BaseLayout>

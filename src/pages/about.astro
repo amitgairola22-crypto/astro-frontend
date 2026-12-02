@@ -1,0 +1,121 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+
+let settings: Record<string, any> = {};
+let stats: Record<string, any> = {};
+let techGroups: any[] = [];
+
+try {
+  const [sRes, stRes, tRes] = await Promise.all([
+    fetch('http://localhost/astro/wp-json/sfp/v1/settings'),
+    fetch('http://localhost/astro/wp-json/sfp/v1/stats'),
+    fetch('http://localhost/astro/wp-json/sfp/v1/tech-stack'),
+  ]);
+  settings   = await sRes.json();
+  stats      = await stRes.json();
+  const tData = await tRes.json();
+  techGroups = tData.groups || [];
+} catch {}
+
+const rawName: string = settings.name || '';
+const devName: string = (rawName && rawName !== 'Developer Name') ? rawName : 'Amit Gairola';
+const bio: string     = settings.bio || 'PHP & WordPress Developer. Building custom themes, plugins, REST APIs, and AI-powered automation workflows. Based in Chandigarh, India.';
+const email: string   = settings.email || 'digitalsuntech121@gmail.com';
+const location: string = settings.location || 'Chandigarh, India';
+const social: Record<string, string> = settings.social || {};
+const linkedin: string = social.linkedin || 'https://in.linkedin.com/in/amit-gairola-10509035b';
+const github: string   = social.github   || 'https://github.com/amitgairola22-crypto';
+const hero: Record<string, string> = settings.hero || {};
+const heroRole: string = hero.role || 'PHP & WordPress Developer';
+---
+
+<BaseLayout title="About">
+  <main>
+
+    <div class="sfp-page-header alignfull">
+      <div class="sfp-page-header__inner">
+        <span class="sfp-page-header__eyebrow">// Who I am</span>
+        <h1 class="sfp-page-header__title">{devName}</h1>
+        <p class="sfp-page-header__lead">{heroRole} · {location}</p>
+      </div>
+    </div>
+
+    <!-- Bio + Stats -->
+    <section class="sfp-about-bio alignfull">
+      <div class="sfp-about-bio__inner">
+        <div>
+          <p class="sfp-about-bio__label">About</p>
+          <p class="sfp-about-bio__text">{bio}</p>
+          <div style="display:flex;gap:12px;margin-top:var(--sp-4);flex-wrap:wrap;">
+            <a class="sfp-btn-brand" href="/contact/">Get in touch</a>
+            <a class="sfp-btn-ghost" href="/projects/">View projects</a>
+          </div>
+        </div>
+
+        <div>
+          <p class="sfp-about-bio__label">By the numbers</p>
+          <div class="sfp-about-stats">
+            <div class="sfp-about-stat">
+              <span class="sfp-about-stat__num">{stats.projects ?? '—'}</span>
+              <span class="sfp-about-stat__label">Projects built</span>
+            </div>
+            <div class="sfp-about-stat">
+              <span class="sfp-about-stat__num">{stats.technologies ?? '—'}</span>
+              <span class="sfp-about-stat__label">Technologies</span>
+            </div>
+            <div class="sfp-about-stat">
+              <span class="sfp-about-stat__num">3+</span>
+              <span class="sfp-about-stat__label">Years experience</span>
+            </div>
+            <div class="sfp-about-stat">
+              <span class="sfp-about-stat__num">100%</span>
+              <span class="sfp-about-stat__label">Open to work</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- Tech Stack -->
+    <section class="sfp-tech-stack alignfull" id="stack">
+      <div class="sfp-tech-stack__inner">
+        <header class="sfp-section-header">
+          <div class="sfp-section-header__text">
+            <p class="sfp-section-header__eyebrow">Tools of the trade</p>
+            <h2 class="sfp-section-header__title">Stack</h2>
+          </div>
+        </header>
+        <div class="sfp-tech-stack__groups">
+          {techGroups.map((group: any) => (
+            <div class="sfp-tech-group">
+              <h3 class="sfp-tech-group__label">{group.category}</h3>
+              <ul class="sfp-tech-group__list">
+                {group.items.map((item: any) => (
+                  <li class="sfp-tech-item">
+                    {item.logo && <img src={item.logo} alt={item.name} width="18" height="18" loading="lazy" style="border-radius:2px;" />}
+                    <span class="sfp-tech-item__name">{typeof item === 'string' ? item : item.name}</span>
+                  </li>
+                ))}
+              </ul>
+            </div>
+          ))}
+        </div>
+      </div>
+    </section>
+
+    <!-- Connect -->
+    <section class="sfp-home-contact alignfull">
+      <div class="sfp-home-contact__inner">
+        <p class="sfp-home-contact__eyebrow">// Get in touch</p>
+        <h2 class="sfp-home-contact__headline">Say Hello.</h2>
+        <a class="sfp-home-contact__email" href={`mailto:${email}`}>{email}</a>
+        <nav class="sfp-home-contact__social" aria-label="Social links">
+          <a href={linkedin} target="_blank" rel="noopener noreferrer">LinkedIn ↗</a>
+          <span aria-hidden="true">·</span>
+          <a href={github} target="_blank" rel="noopener noreferrer">GitHub ↗</a>
+        </nav>
+      </div>
+    </section>
+
+  </main>
+</BaseLayout>

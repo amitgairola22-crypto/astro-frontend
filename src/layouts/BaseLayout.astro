@@ -13,8 +13,9 @@ try {
   settings = await r.json();
 } catch {}
 
-const devName: string = settings.name || 'Amit Gairola';
-const bio: string = settings.bio || 'PHP & WordPress Developer at Digital Suntech. Building custom themes, plugins, REST APIs, and AI-powered automation workflows. Based in Chandigarh, India.';
+const rawName: string = settings.name || '';
+const devName: string = (rawName && rawName !== 'Developer Name') ? rawName : 'Amit Gairola';
+const bio: string = settings.bio || 'PHP & WordPress Developer. Building custom themes, plugins, REST APIs, and AI-powered automation workflows. Based in Chandigarh, India.';
 const social: Record<string, string> = settings.social || {};
 const linkedin: string = social.linkedin || 'https://in.linkedin.com/in/amit-gairola-10509035b';
 const github: string = social.github || 'https://github.com/amitgairola22-crypto';
@@ -29,7 +30,7 @@ const year = new Date().getFullYear();
     <meta name="generator" content={Astro.generator} />
     <title>{title} | {devName}</title>
   </head>
-  <body style="margin:0;background:#FFFFFF;">
+  <body style="margin:0;background:#0A0A14;">
 
     <header class="sfp-header" id="sfp-site-header">
       <div class="sfp-bar">

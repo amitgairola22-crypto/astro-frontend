@@ -1,31 +1,67 @@
 ---
 import BaseLayout from '../layouts/BaseLayout.astro';
 
+/* ── Fetch all data in parallel ── */
 let settings: Record<string, any> = {};
-let projects: any[] = [];
+let projects:  any[] = [];
+let services:  any[] = [];
+let techGroups: any[] = [];
+
 try {
-  const [sRes, pRes] = await Promise.all([
+  const [sRes, pRes, svcRes, tRes] = await Promise.all([
     fetch('http://localhost/astro/wp-json/sfp/v1/settings'),
     fetch('http://localhost/astro/wp-json/sfp/v1/projects'),
+    fetch('http://localhost/astro/wp-json/sfp/v1/services'),
+    fetch('http://localhost/astro/wp-json/sfp/v1/tech-stack'),
   ]);
-  settings = await sRes.json();
-  const data = await pRes.json();
-  projects = data.projects || [];
+  settings   = await sRes.json();
+  const pData  = await pRes.json();  projects   = pData.projects  || [];
+  const sData  = await svcRes.json(); services  = sData.services  || [];
+  const tData  = await tRes.json();   techGroups = tData.groups    || [];
 } catch {}
+
+/* Fallback services — used when CPT has no posts in WordPress */
+if (services.length === 0) {
+  services = [
+    { title: 'WordPress Development',            icon: 'layout-template', desc: 'Custom themes, child themes, plugins, CPTs, ACF fields, Gutenberg blocks, and Full Site Editing — built to your exact spec.' },
+    { title: 'PHP & REST API Development',        icon: 'plug',            desc: 'Custom REST API endpoints, third-party integrations, webhook pipelines, and OOP PHP backends that scale reliably.' },
+    { title: 'Performance Optimization',          icon: 'gauge',           desc: 'Core Web Vitals audits, caching strategy, image pipelines, and CDN integration to hit Lighthouse 95+ scores.' },
+    { title: 'WordPress Security & Maintenance',  icon: 'shield',          desc: 'Malware removal, file integrity checks, security hardening, SSL configuration, and ongoing site maintenance.' },
+    { title: 'AI & n8n Workflow Automation',      icon: 'zap',             desc: 'Automated workflows connecting WordPress to CRM, email marketing, and third-party apps via n8n and AI agents.' },
+    { title: 'CI/CD & Deployment',                icon: 'git-branch',      desc: 'GitHub Actions pipelines, SSH-based deployment, staging environments, and automated testing for WordPress projects.' },
+    { title: 'Headless WordPress + Astro',        icon: 'layers',          desc: 'Decoupled architecture with WordPress as a headless CMS and Astro for the frontend — blazing-fast static sites.' },
+  ];
+}
 
 const featured = projects.filter((p: any) => p.featured);
 
-const devName: string = settings.name || 'Amit Gairola';
-const tagline: string = settings.tagline || 'Custom themes, plugins, REST APIs & AI-powered workflows. PHP & WordPress Developer at Digital Suntech, Chandigarh.';
-const email: string = settings.email || 'digitalsuntech121@gmail.com';
+/* ── Identity ── */
+const rawName: string  = settings.name || '';
+const devName: string  = (rawName && rawName !== 'Developer Name') ? rawName : 'Amit Gairola';
+const email: string    = settings.email    || 'digitalsuntech121@gmail.com';
 const location: string = settings.location || 'Chandigarh, India';
 const social: Record<string, string> = settings.social || {};
 const linkedin: string = social.linkedin || 'https://in.linkedin.com/in/amit-gairola-10509035b';
-const github: string = social.github || 'https://github.com/amitgairola22-crypto';
+const github: string   = social.github   || 'https://github.com/amitgairola22-crypto';
 
+/* ── Hero fields ── */
+const hero: Record<string, any> = settings.hero || {};
+const heroRole: string     = hero.role     || settings.tagline || 'PHP & WordPress Developer';
+const heroSubtext: string  = hero.subtext  || 'Custom themes, plugins, REST APIs & AI-powered workflows. PHP & WordPress Developer, Chandigarh.';
+const heroCta1Label: string = hero.cta1_label || 'View my work';
+const heroCta1Href: string  = hero.cta1_href  || '/projects/';
+const heroCta2Label: string = hero.cta2_label || 'Get in touch';
+const heroCta2Href: string  = hero.cta2_href  || '/contact/';
+
+/* Hero tags — built from tech-stack API first group, fallback to static */
+const heroTags: string[] = techGroups.length > 0
+  ? techGroups.flatMap((g: any) => g.items.slice(0, 2).map((i: any) => typeof i === 'string' ? i : i.name)).slice(0, 7)
+  : ['WordPress', 'PHP', 'Astro', 'REST API', 'Gutenberg', 'n8n', 'CI/CD'];
+
+/* ── Name split for display heading ── */
 const nameParts = devName.trim().split(' ');
 const firstName = nameParts[0] || 'Amit';
-const lastName = nameParts.slice(1).join(' ') || 'Gairola';
+const lastName  = nameParts.slice(1).join(' ') || 'Gairola';
 
 function letters(word: string) {
   return word.split('').map((c, i) =>
@@ -33,57 +69,20 @@ function letters(word: string) {
   ).join('');
 }
 
-const heroTags = ['WordPress', 'PHP', 'Astro', 'REST API', 'Gutenberg', 'n8n', 'CI/CD'];
-
-const techStack = [
-  { category: 'WordPress', items: ['WordPress', 'Custom Themes', 'Custom Plugins', 'ACF', 'Gutenberg / FSE', 'Elementor'] },
-  { category: 'Frameworks', items: ['Astro', 'React', 'Tailwind CSS', 'Alpine.js'] },
-  { category: 'Frontend', items: ['HTML5', 'CSS3', 'JavaScript (ES6+)', 'jQuery', 'Bootstrap', 'Figma'] },
-  { category: 'Backend', items: ['PHP (OOP)', 'MySQL', 'REST APIs', 'AJAX', 'WordPress REST API'] },
-  { category: 'Automation', items: ['n8n', 'Python', 'Flask', 'AI Agents', 'Webhooks'] },
-  { category: 'DevOps & Tools', items: ['Git', 'GitHub Actions', 'CI/CD', 'XAMPP', 'SSH'] },
-];
-
-const services = [
-  {
-    title: 'WordPress Development',
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>`,
-    desc: 'Custom themes, child themes, plugins, CPTs, ACF fields, Gutenberg blocks, and Full Site Editing — built to your exact spec.',
-  },
-  {
-    title: 'PHP & REST API Development',
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-4M7 10V3M17 10V3M5 10h14v2a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-2z"/></svg>`,
-    desc: 'Custom REST API endpoints, third-party integrations, webhook pipelines, and OOP PHP backends that scale reliably.',
-  },
-  {
-    title: 'Performance Optimization',
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><polyline points="12 6 12 12 16 14"/></svg>`,
-    desc: 'Core Web Vitals audits, caching strategy, image pipelines, and CDN integration to hit Lighthouse 95+ scores.',
-  },
-  {
-    title: 'WordPress Security & Maintenance',
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
-    desc: 'Malware removal, file integrity checks, security hardening, SSL configuration, and ongoing site maintenance.',
-  },
-  {
-    title: 'AI & n8n Workflow Automation',
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
-    desc: 'Automated workflows connecting WordPress to CRM, email marketing, and third-party apps via n8n and AI agents.',
-  },
-  {
-    title: 'CI/CD & Deployment',
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>`,
-    desc: 'GitHub Actions pipelines, SSH-based deployment, staging environments, and automated testing for WordPress projects.',
-  },
-  {
-    title: 'Headless WordPress + Astro',
-    icon: `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
-    desc: 'Decoupled architecture with WordPress as a headless CMS and Astro for the frontend — blazing-fast static sites with a familiar WP content workflow.',
-  },
-];
+/* ── Icon map for services (UI mapping, not content) ── */
+const svgIcons: Record<string, string> = {
+  'layout-template': `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18M9 21V9"/></svg>`,
+  'plug':            `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22v-4M7 10V3M17 10V3M5 10h14v2a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2v-2z"/></svg>`,
+  'gauge':           `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2a10 10 0 1 0 0 20 10 10 0 0 0 0-20z"/><polyline points="12 6 12 12 16 14"/></svg>`,
+  'shield':          `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>`,
+  'zap':             `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/></svg>`,
+  'git-branch':      `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><line x1="6" y1="3" x2="6" y2="15"/><circle cx="18" cy="6" r="3"/><circle cx="6" cy="18" r="3"/><path d="M18 9a9 9 0 0 1-9 9"/></svg>`,
+  'layers':          `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 2 7 12 12 22 7 12 2"/><polyline points="2 17 12 22 22 17"/><polyline points="2 12 12 17 22 12"/></svg>`,
+  'default':         `<svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"><polygon points="12 2 15.09 8.26 22 9.27 17 14.14 18.18 21.02 12 17.77 5.82 21.02 7 14.14 2 9.27 8.91 8.26 12 2"/></svg>`,
+};
 ---
 
-<BaseLayout title={devName}>
+<BaseLayout title="PHP & WordPress Developer">
   <main>
 
     <!-- ===== HERO ===== -->
@@ -91,7 +90,7 @@ const services = [
       <div class="sfp-hero__inner">
 
         <div class="sfp-hero__content">
-          <p class="sfp-hero__eyebrow">PHP &amp; WordPress Developer</p>
+          <p class="sfp-hero__eyebrow">{heroRole}</p>
 
           <h1 class="sfp-hero__heading" aria-label={devName}>
             <span class="sfp-hero__word" set:html={letters(firstName)} />
@@ -102,20 +101,20 @@ const services = [
           </h1>
 
           <div class="sfp-hero__meta">
-            <span class="sfp-hero__role-label">PHP &amp; WordPress Developer</span>
+            <span class="sfp-hero__role-label">{heroRole}</span>
             <span class="sfp-hero__meta-sep" aria-hidden="true"></span>
             <span class="sfp-hero__location-label">{location}</span>
           </div>
 
-          <p class="sfp-hero__sub">{tagline}</p>
+          <p class="sfp-hero__sub">{heroSubtext}</p>
 
           <div class="sfp-hero__actions">
-            <a class="sfp-btn-brand" href="/projects/">View my work</a>
-            <a class="sfp-btn-ghost" href="/contact/">Get in touch</a>
+            <a class="sfp-btn-brand" href={heroCta1Href}>{heroCta1Label}</a>
+            <a class="sfp-btn-ghost" href={heroCta2Href}>{heroCta2Label}</a>
           </div>
 
           <div class="sfp-hero__tags">
-            {heroTags.map(tag => <span class="sfp-tag">{tag}</span>)}
+            {heroTags.map((tag: string) => <span class="sfp-tag">{tag}</span>)}
           </div>
         </div>
 
@@ -131,8 +130,8 @@ const services = [
 
 <span class="sfp-code__kw">class</span> <span class="sfp-code__prop">Developer</span> &#123;
   <span class="sfp-code__kw">public</span> <span class="sfp-code__kw">string</span> <span class="sfp-code__prop">$name</span>      = <span class="sfp-code__str">'{devName}'</span>;
-  <span class="sfp-code__kw">public</span> <span class="sfp-code__kw">string</span> <span class="sfp-code__prop">$company</span>   = <span class="sfp-code__str">'Digital Suntech'</span>;
-  <span class="sfp-code__kw">public</span> <span class="sfp-code__kw">string</span> <span class="sfp-code__prop">$location</span>  = <span class="sfp-code__str">'Chandigarh, IN'</span>;
+  <span class="sfp-code__kw">public</span> <span class="sfp-code__kw">string</span> <span class="sfp-code__prop">$role</span>      = <span class="sfp-code__str">'{heroRole}'</span>;
+  <span class="sfp-code__kw">public</span> <span class="sfp-code__kw">string</span> <span class="sfp-code__prop">$location</span>  = <span class="sfp-code__str">'{location}'</span>;
   <span class="sfp-code__kw">public</span> <span class="sfp-code__kw">bool</span>   <span class="sfp-code__prop">$available</span> = <span class="sfp-code__bool">true</span>;
 
   <span class="sfp-code__kw">public</span> <span class="sfp-code__kw">array</span> <span class="sfp-code__prop">$stack</span> = [
@@ -170,7 +169,7 @@ const services = [
             Use WordPress as a powerful headless CMS — manage content the familiar way — while Astro delivers the frontend as a blazing-fast static site. Best-in-class content workflow meets near-zero JavaScript overhead.
           </p>
           <div class="sfp-astro-spotlight__actions">
-            <a class="sfp-btn-brand" href="/contact/">Start a headless project</a>
+            <a class="sfp-btn-brand" href={heroCta2Href}>Start a headless project</a>
             <a class="sfp-astro-spotlight__link" href="/services/">See all services →</a>
           </div>
         </div>
@@ -196,24 +195,11 @@ const services = [
               <span class="sfp-astro-flow__sub">Static · Fast · Modern</span>
             </div>
           </div>
-
           <ul class="sfp-astro-spotlight__benefits">
-            <li>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              Zero JS by default — ships only what it needs
-            </li>
-            <li>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              Lighthouse 100 scores out of the box
-            </li>
-            <li>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              Familiar WP admin for content editors
-            </li>
-            <li>
-              <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>
-              Deploy to any CDN — Vercel, Netlify, Cloudflare
-            </li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Zero JS by default — ships only what it needs</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Lighthouse 100 scores out of the box</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Familiar WP admin for content editors</li>
+            <li><svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>Deploy to any CDN — Vercel, Netlify, Cloudflare</li>
           </ul>
         </div>
 
@@ -231,24 +217,17 @@ const services = [
             </div>
             <a class="sfp-work-list__all" href="/projects/">All projects →</a>
           </header>
-
           <div class="sfp-work-list__rows">
             {featured.map((project: any, i: number) => (
               <a class="sfp-work-row" href={`/projects/${project.slug}`}>
-                <span class="sfp-work-row__num" aria-hidden="true">
-                  {String(i + 1).padStart(2, '0')}
-                </span>
+                <span class="sfp-work-row__num" aria-hidden="true">{String(i + 1).padStart(2, '0')}</span>
                 <div class="sfp-work-row__info">
                   <h3 class="sfp-work-row__title">{project.title}</h3>
                   {project.stack?.length > 0 && (
-                    <p class="sfp-work-row__stack">
-                      {project.stack.slice(0, 5).join(' · ')}
-                    </p>
+                    <p class="sfp-work-row__stack">{project.stack.slice(0, 5).join(' · ')}</p>
                   )}
                 </div>
-                {project.year && (
-                  <span class="sfp-work-row__year">{project.year}</span>
-                )}
+                {project.year && <span class="sfp-work-row__year">{project.year}</span>}
                 <span class="sfp-work-row__arrow" aria-hidden="true">→</span>
               </a>
             ))}
@@ -258,54 +237,57 @@ const services = [
     )}
 
     <!-- ===== TECH STACK ===== -->
-    <section class="sfp-tech-stack alignfull" data-reveal>
-      <div class="sfp-tech-stack__inner">
-        <header class="sfp-section-header">
-          <div class="sfp-section-header__text">
-            <p class="sfp-section-header__eyebrow">Tools of the trade</p>
-            <h2 class="sfp-section-header__title">Stack</h2>
-          </div>
-        </header>
-
-        <div class="sfp-tech-stack__groups">
-          {techStack.map(group => (
-            <div class="sfp-tech-group">
-              <h3 class="sfp-tech-group__label">{group.category}</h3>
-              <ul class="sfp-tech-group__list">
-                {group.items.map(item => (
-                  <li class="sfp-tech-item">
-                    <span class="sfp-tech-item__name">{item}</span>
-                  </li>
-                ))}
-              </ul>
+    {techGroups.length > 0 && (
+      <section class="sfp-tech-stack alignfull" data-reveal>
+        <div class="sfp-tech-stack__inner">
+          <header class="sfp-section-header">
+            <div class="sfp-section-header__text">
+              <p class="sfp-section-header__eyebrow">Tools of the trade</p>
+              <h2 class="sfp-section-header__title">Stack</h2>
             </div>
-          ))}
+          </header>
+          <div class="sfp-tech-stack__groups">
+            {techGroups.map((group: any) => (
+              <div class="sfp-tech-group">
+                <h3 class="sfp-tech-group__label">{group.category}</h3>
+                <ul class="sfp-tech-group__list">
+                  {group.items.map((item: any) => (
+                    <li class="sfp-tech-item">
+                      {item.logo && <img src={item.logo} alt={item.name ?? item} width="18" height="18" loading="lazy" style="border-radius:2px;" />}
+                      <span class="sfp-tech-item__name">{typeof item === 'string' ? item : item.name}</span>
+                    </li>
+                  ))}
+                </ul>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    )}
 
     <!-- ===== SERVICES ===== -->
-    <section class="sfp-services-grid alignfull" data-reveal>
-      <div class="sfp-services-grid__inner">
-        <header class="sfp-section-header">
-          <div class="sfp-section-header__text">
-            <p class="sfp-section-header__eyebrow">What I offer</p>
-            <h2 class="sfp-section-header__title">Services</h2>
-          </div>
-          <a class="sfp-section-header__action" href="/contact/">Get in touch</a>
-        </header>
-
-        <div class="sfp-services-grid__cards">
-          {services.map(svc => (
-            <div class="sfp-service-card">
-              <div class="sfp-service-card__icon" set:html={svc.icon} />
-              <h3 class="sfp-service-card__title">{svc.title}</h3>
-              <p class="sfp-service-card__desc">{svc.desc}</p>
+    {services.length > 0 && (
+      <section class="sfp-services-grid alignfull" data-reveal>
+        <div class="sfp-services-grid__inner">
+          <header class="sfp-section-header">
+            <div class="sfp-section-header__text">
+              <p class="sfp-section-header__eyebrow">What I offer</p>
+              <h2 class="sfp-section-header__title">Services</h2>
             </div>
-          ))}
+            <a class="sfp-section-header__action" href={heroCta2Href}>Get in touch</a>
+          </header>
+          <div class="sfp-services-grid__cards">
+            {services.map((svc: any) => (
+              <div class="sfp-service-card">
+                <div class="sfp-service-card__icon" set:html={svgIcons[svc.icon] ?? svgIcons['default']} />
+                <h3 class="sfp-service-card__title">{svc.title}</h3>
+                <p class="sfp-service-card__desc">{svc.desc}</p>
+              </div>
+            ))}
+          </div>
         </div>
-      </div>
-    </section>
+      </section>
+    )}
 
     <!-- ===== CONTACT CTA ===== -->
     <section class="sfp-home-contact alignfull" data-reveal>
@@ -313,7 +295,7 @@ const services = [
         <p class="sfp-home-contact__eyebrow">// Available for projects</p>
         <h2 class="sfp-home-contact__headline">Let's Build<br />Something.</h2>
         <p class="sfp-home-contact__sub">
-          Have a WordPress project, a performance problem, or an automation challenge?<br />
+          Have a WordPress project, a performance problem, or an automation challenge?
           Reach out and let's see what we can build together.
         </p>
         <a class="sfp-home-contact__email" href={`mailto:${email}`}>{email}</a>
